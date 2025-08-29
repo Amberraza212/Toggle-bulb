@@ -1,0 +1,44 @@
+.app {
+  text-align: center;
+  padding: 40px;
+  font-family: Arial, sans-serif;
+}
+
+.bulb-container {
+  margin: 20px auto;
+}
+
+.bulb {
+  width: 120px;
+  height: 120px;
+  border-radius: 50%;
+  margin: 20px auto;
+  background-color: gray;
+  box-shadow: 0 0 10px #555;
+  transition: all 0.3s ease-in-out;
+}
+
+.bulb.on {
+  background-color: yellow;
+  box-shadow: 0 0 40px yellow;
+}
+
+.bulb.off {
+  background-color: gray;
+  box-shadow: 0 0 10px #555;
+}
+
+button {
+  padding: 10px 20px;
+  font-size: 18px;
+  border: none;
+  border-radius: 8px;
+  cursor: pointer;
+  background: #007bff;
+  color: white;
+  transition: background 0.2s;
+}
+
+button:hover {
+  background: #0056b3;
+}
