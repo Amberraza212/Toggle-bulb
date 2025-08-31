@@ -1,44 +1,46 @@
 .app {
   text-align: center;
-  padding: 40px;
   font-family: Arial, sans-serif;
+  margin-top: 30px;
 }
 
 .bulb-container {
-  margin: 20px auto;
+  margin: 20px 0;
 }
 
 .bulb {
-  width: 120px;
-  height: 120px;
+  width: 100px;
+  height: 100px;
+  margin: 10px auto;
   border-radius: 50%;
-  margin: 20px auto;
-  background-color: gray;
-  box-shadow: 0 0 10px #555;
-  transition: all 0.3s ease-in-out;
+  background: gray;
+  transition: background 0.3s;
 }
 
 .bulb.on {
-  background-color: yellow;
+  background: yellow;
   box-shadow: 0 0 40px yellow;
 }
 
 .bulb.off {
-  background-color: gray;
-  box-shadow: 0 0 10px #555;
+  background: gray;
 }
 
-button {
-  padding: 10px 20px;
-  font-size: 18px;
-  border: none;
-  border-radius: 8px;
+.comment-box {
+  margin: 20px;
+}
+
+.comment-box input {
+  padding: 8px;
+  width: 200px;
+  margin-right: 10px;
+}
+
+.comment-box button {
+  padding: 8px 12px;
   cursor: pointer;
-  background: #007bff;
-  color: white;
-  transition: background 0.2s;
 }
 
-button:hover {
-  background: #0056b3;
+.comments-list {
+  margin-top: 20px;
 }
