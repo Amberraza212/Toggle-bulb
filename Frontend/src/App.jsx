@@ -1,72 +1,129 @@
 import { useState, useEffect } from "react";
-import "./App.css";
 
 function App() {
-  const [isOn, setIsOn] = useState(false); 
-  const [comment, setComment] = useState("");
-  const [comments, setComments] = useState([]);
+  const [tasks, setTasks] = useState([]);
+  const [newTask, setNewTask] = useState("");
+  const [users, setUsers] = useState([]); // external API users
 
-  // Load comments from localStorage when app starts
+  // ✅ Fetch tasks from backend
   useEffect(() => {
-    const savedComments = JSON.parse(localStorage.getItem("comments")) || [];
-    setComments(savedComments);
+    fetch("http://localhost:5000/api/tasks")
+      .then((res) => res.json())
+      .then((data) => {
+        console.log("✅ Tasks fetched:", data); // debug log
+        setTasks(data);
+      });
   }, []);
 
-  // Save comments to localStorage whenever they change
+  // ✅ Fetch users from external API
   useEffect(() => {
-    localStorage.setItem("comments", JSON.stringify(comments));
-  }, [comments]);
+    fetch("https://jsonplaceholder.typicode.com/users")
+      .then((res) => res.json())
+      .then((data) => {
+        console.log("🌍 Users fetched:", data); // debug log
+        setUsers(data);
+      });
+  }, []);
 
-  // Toggle bulb
-  const toggleBulb = () => {
-    setIsOn(!isOn);
+  // ✅ Add task
+  const addTask = (e) => {
+    e.preventDefault();
+    if (!newTask.trim()) return;
+
+    fetch("http://localhost:5000/api/tasks", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ title: newTask }),
+    })
+      .then((res) => res.json())
+      .then((task) => {
+        setTasks([...tasks, task]);
+        setNewTask("");
+      });
   };
 
-  // Add new comment
-  const handleAddComment = (e) => {
-    e.preventDefault();
-    if (comment.trim() !== "") {
-      setComments([...comments, comment]);
-      setComment("");
-    }
+  // ✅ Update task
+  const updateTask = (id, oldTitle) => {
+    const newTitle = prompt("New title:", oldTitle);
+    if (!newTitle) return;
+
+    fetch(`http://localhost:5000/api/tasks/${id}`, {
+      method: "PUT",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ title: newTitle }),
+    })
+      .then((res) => res.json())
+      .then((updated) => {
+        setTasks(tasks.map((t) => (t.id === id ? updated : t)));
+      });
+  };
+
+  // ✅ Delete task
+  const deleteTask = (id) => {
+    fetch(`http://localhost:5000/api/tasks/${id}`, { method: "DELETE" }).then(() =>
+      setTasks(tasks.filter((t) => t.id !== id))
+    );
   };
 
   return (
-    <div className="app">
-      <h1>💡 Bulb Toggle with Comments</h1>
+    <div>
+      <h1>📝 Task Manager API Example</h1>
 
-      {/* Bulb Section */}
-      <div className="bulb-container">
-        <div className={`bulb ${isOn ? "on" : "off"}`}></div>
-        <button onClick={toggleBulb}>
-          {isOn ? "Turn OFF" : "Turn ON"}
-        </button>
-      </div>
-
-      {/* Comment Box */}
-      <form onSubmit={handleAddComment} className="comment-box">
+      {/* Add Task Form */}
+      <form onSubmit={addTask}>
         <input
           type="text"
-          placeholder="Write a comment..."
-          value={comment}
-          onChange={(e) => setComment(e.target.value)}
+          placeholder="New task..."
+          value={newTask}
+          onChange={(e) => setNewTask(e.target.value)}
         />
-        <button type="submit">Add Comment</button>
+        <button type="submit">Add Task</button>
       </form>
 
-      {/* Show Comments */}
-      <div className="comments-list">
-        <h3>Comments:</h3>
-        {comments.length === 0 ? (
-          <p>No comments yet</p>
-        ) : (
-          <ul>
-            {comments.map((c, index) => (
-              <li key={index}>{c}</li>
-            ))}
-          </ul>
-        )}
-      </div>
+      {/* ✅ Tasks Table */}
+      <h2>📊 Tasks (Backend API)</h2>
+      <table border="1" cellPadding="10">
+        <thead>
+          <tr>
+            <th>ID</th>
+            <th>Task Title</th>
+            <th>Actions</th>
+          </tr>
+        </thead>
+        <tbody>
+          {tasks.map((task) => (
+            <tr key={task.id}>
+              <td>{task.id}</td>
+              <td>{task.title}</td>
+              <td>
+                <button onClick={() => updateTask(task.id, task.title)}>✏️ Edit</button>
+                <button onClick={() => deleteTask(task.id)}>❌ Delete</button>
+              </td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+
+      {/* ✅ Users Table */}
+      <h2>🌍 Users (External API)</h2>
+      <table border="1" cellPadding="10">
+        <thead>
+          <tr>
+            <th>ID</th>
+            <th>Name</th>
+            <th>Email</th>
+          </tr>
+        </thead>
+        <tbody>
+          {users.map((u) => (
+            <tr key={u.id}>
+              <td>{u.id}</td>
+              <td>{u.name}</td>
+              <td>{u.email}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
     </div>
   );
 }
